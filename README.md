@@ -4,6 +4,10 @@ Ask a question about *The Complete Works of Swami Vivekananda*, then ask a follo
 
 Try **“What does Vivekananda say about attachment to the results of work?”** Then ask **“How would that apply to helping someone?”**
 
+![Animation: a two-turn Streamlit chat asks about attachment to the results of work, retrieves passages via MultiQuery and MMR in Pinecone, and rewrites a follow-up question from the last six messages.](docs/demo.svg)
+
+*Illustrative flow drawn from the README example. Live answers retrieve passages and quotations from the indexed PDF at runtime.*
+
 [Retrieval benchmark](https://github.com/404-GeniusNotFound/swami-vivekananda-bot/blob/09d53580bfb5631010544b920b2d716836bbdac2/benchmark/README.md) · [30 labeled questions](https://github.com/404-GeniusNotFound/swami-vivekananda-bot/blob/09d53580bfb5631010544b920b2d716836bbdac2/benchmark/questions.tsv) · [Source PDF](data/Complete%20Works%20of%20Swami%20Vivekananda.pdf)
 
 ## How the answer is built
@@ -48,6 +52,8 @@ Open the local URL printed by Streamlit. Ask a substantive question to test retr
 
 ## Retrieval experiment
 
+![Animation: ingestion and RAG pipeline alongside CPU retrieval benchmark Hits@5 results for MiniLM L6 v2, BGE small en v1.5, and Multilingual E5 small at 500- and 1,000-character chunks.](docs/how-it-works.svg)
+
 Which settings retrieve the labeled source passage in the first five results? The [CPU benchmark](https://github.com/404-GeniusNotFound/swami-vivekananda-bot/tree/09d53580bfb5631010544b920b2d716836bbdac2/benchmark) compares three local encoders on 30 English questions from PDF pages 18–144. No provider credentials are required for this experiment.
 
 | Encoder | 500-character chunks | 1,000-character chunks |
@@ -57,3 +63,13 @@ Which settings retrieve the labeled source passage in the first five results? Th
 | Multilingual E5 small | 24/30 | 21/30 |
 
 The smaller chunks helped all three encoders on this sample. E5-small and BGE-small tied at 24 hits, with mean reciprocal ranks of 0.6633 and 0.6349 respectively. These scores measure passage retrieval on a subset of the book. They do not measure generated answers or the hosted E5-large configuration.
+
+## Layout
+
+| Path | What is in it |
+| --- | --- |
+| `app.py` | Streamlit UI, custom Vedanta styling, session chat state |
+| `rag_chain.py` | `ConversationalRagChain`, follow-up rewriting, `MultiQueryRetriever` + MMR, Groq 70B prompt |
+| `ingest_pinecone.py` | One-time PDF chunking (1,000 / 200) and batched Pinecone `multilingual-e5-large` upload |
+| `data/` | Source PDF (*Complete Works of Swami Vivekananda*) |
+| `docs/` | README animation generators (`make_demo.py`, `make_svg.py`) and rendered SVGs |
